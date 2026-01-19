@@ -1,4 +1,4 @@
-# 💳 KKS Payment Service
+# 💳 Payment Service
 
 This is the microservice responsible for handling all payment operations in the KKS system. It supports payment initiation, success/failure webhooks, queue-based communication with the order service, and integration with Razorpay.
 
@@ -27,6 +27,10 @@ DATABASE_URL=postgresql://<postgres_user>:<postgres_password>@localhost:5432/pay
 
 RAZORPAY_KEY_ID=your_razorpay_key
 RAZORPAY_KEY_SECRET=your_razorpay_secret
+
+
+
+- Run script - npm run script:sqs
 
 3. Start the Service
 
@@ -116,7 +120,7 @@ Finally, the Payment Service sends an event back to the Order Service to update 
 
     Express
 
-    MongoDB / Mongoose
+    Postgres / Prisma
 
     Razorpay Integration
 

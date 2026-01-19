@@ -1,5 +1,5 @@
 {
-    "name": "kks_payment_service",
+    "name": "ayment_service",
     "version": "1.0.0",
     "description": "This is a wrapper payment sevice with the functionality of applying multiple gateway",
     "keywords": [
