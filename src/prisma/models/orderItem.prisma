@@ -1,0 +1,12 @@
+model OrderItem {
+  id              String  @id @default(cuid())
+  paymentId       String
+  productId       String
+  productName     String
+  productImage    String?
+  quantity        Int
+  unitPrice       Float
+  totalPrice      Float
+  productDiscount Float?
+  payment         Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+}

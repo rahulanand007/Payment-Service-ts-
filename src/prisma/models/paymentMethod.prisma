@@ -1,0 +1,28 @@
+model PaymentMethod {
+  id           String            @id @default(cuid())
+  userId       String
+  type         PaymentMethodType
+  isDefault    Boolean           @default(false)
+  cardLast4    String?
+  cardBrand    String?
+  cardExpMonth Int?
+  cardExpYear  Int?
+  cardToken    String?
+  cardNickname String?
+  upiId        String?
+  upiProvider  String?
+  bankName     String?
+  walletName   String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  payments     Payment[]
+
+  @@index([userId])
+}
+
+enum PaymentMethodType {
+  CARD
+  UPI
+  NETBANKING
+  WALLET
+}

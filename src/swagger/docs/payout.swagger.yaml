@@ -1,0 +1,484 @@
+paths:
+  /api/v1/payout/admin/all:
+    get:
+      summary: Get all payouts
+      description: Retrieve a paginated list of all payouts with optional filters.
+      tags:
+        - Payouts
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          required: false
+          description: Page number for pagination
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+          required: false
+          description: Number of items per page
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            default: createdAt
+          required: false
+          description: Field to sort by
+        - in: query
+          name: sortOrder
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          required: false
+          description: Sort order
+        - in: query
+          name: shopId
+          schema:
+            type: string
+          required: false
+          description: Filter payouts by shopId
+        - in: query
+          name: riderId
+          schema:
+            type: string
+          required: false
+          description: Filter payouts by riderId
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [PENDING, APPROVED, PROCESSING, COMPLETED, FAILED]
+          required: false
+          description: Filter payouts by status
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [SHOP, RIDER]
+          required: false
+          description: Filter payouts by payout type
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: Filter payouts created after this date
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: Filter payouts created before this date
+      responses:
+        '200':
+          description: List of payouts retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      result:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Payout'
+                      count:
+                        type: integer
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      totalPages:
+                        type: integer
+
+  /api/v1/payout/shop/{shopId}:
+    get:
+      summary: Get payouts for a specific shop
+      description: Retrieve a paginated list of payouts for a shop, including payments and invoices.
+      tags:
+        - Payouts
+      parameters:
+        - in: path
+          name: shopId
+          required: true
+          schema:
+            type: string
+          description: Shop ID for which payouts need to be retrieved
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          required: false
+          description: Page number for pagination
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+          required: false
+          description: Number of items per page
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            default: createdAt
+          required: false
+          description: Field to sort by
+        - in: query
+          name: sortOrder
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          required: false
+          description: Sort order
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: Filter payouts created after this date
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: Filter payouts created before this date
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [PENDING, APPROVED, PROCESSING, COMPLETED, FAILED]
+          required: false
+          description: Filter payouts by status
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [SHOP, RIDER]
+          required: false
+          description: Filter payouts by payout type
+      responses:
+        '200':
+          description: List of shop payouts retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      result:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Payout'
+                      count:
+                        type: integer
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      totalPages:
+                        type: integer
+
+  /api/v1/payout/admin/approve:
+    patch:
+      summary: Approve one or more payouts
+      tags:
+        - Payouts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - payoutIds
+                - adminUserId
+              properties:
+                payoutIds:
+                  type: array
+                  items:
+                    type: string
+                  example: ["cmfpb09js0000u3u4hs34e8do"]
+                adminUserId:
+                  type: string
+                  example: 67d70a5a5d120c0303cc880d
+      responses:
+        '200':
+          description: Payouts approved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payout'
+
+  /api/v1/payout/admin/reject:
+    patch:
+      summary: Reject one or more payouts
+      tags:
+        - Payouts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - payoutIds
+                - reason
+                - adminUserId
+              properties:
+                payoutIds:
+                  type: array
+                  items:
+                    type: string
+                  example: ["cmfpb09js0000u3u4hs34e8do"]
+                reason:
+                  type: string
+                  example: "Payout details mismatch"
+                adminUserId:
+                  type: string
+                  example: 67d70a5a5d120c0303cc880d
+      responses:
+        '200':
+          description: Payouts rejected successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payout'
+
+  /api/v1/payout/admin/run-scheduler:
+    post:
+      summary: Run payout scheduler manually
+      description: Triggers manual payouts for shops or riders.
+      tags:
+        - Payouts
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [shop, rider]
+          required: true
+          description: Type of scheduler to run
+      responses:
+        '200':
+          description: Scheduler executed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                    example: Manual scheduler for rider executed
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        payout:
+                          $ref: '#/components/schemas/Payout'
+                        invoice:
+                          $ref: '#/components/schemas/Invoice'
+
+  /api/v1/payout/admin/complete:
+    patch:
+      summary: Mark one or more payouts as completed
+      description: Allows an admin to manually update payout statuses to COMPLETED.
+      tags:
+        - Payouts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - payoutIds
+                - adminUserId
+              properties:
+                payoutIds:
+                  type: array
+                  items:
+                    type: string
+                  example: ["cmfpb09js0000u3u4hs34e8do", "cmfpb09js0001u3u4hs34e8dp"]
+                adminUserId:
+                  type: string
+                  example: "67d70a5a5d120c0303cc880d"
+      responses:
+        '200':
+          description: Payouts marked as completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Payouts marked as completed successfully"
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payout'
+
+
+
+components:
+  schemas:
+    Payout:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [SHOP, RIDER]
+        shopId:
+          type: string
+          nullable: true
+        riderId:
+          type: string
+          nullable: true
+        periodStart:
+          type: string
+          format: date-time
+        periodEnd:
+          type: string
+          format: date-time
+        amount:
+          type: number
+        currency:
+          type: string
+          example: INR
+        status:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED]
+        failureReason:
+          type: string
+          nullable: true
+        approvedBy:
+          type: string
+          nullable: true
+        approvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancelledBy:
+          type: string
+          nullable: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancellationReason:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        payoutPayments:
+          type: array
+          items:
+            type: object
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+        invoiceNo:
+          type: string
+        type:
+          type: string
+          enum: [PAYOUT]
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [GENERATED, PAID, CANCELLED]
+        issuedAt:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+          nullable: true
+        paymentId:
+          type: string
+          nullable: true
+        payoutId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time

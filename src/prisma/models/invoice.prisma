@@ -1,0 +1,31 @@
+model Invoice {
+  id        String            @id @default(cuid())
+  invoiceNo String            @unique
+  type      InvoiceType
+  amount    Float
+  currency  String            @default("INR")
+  status    InvoiceStatusEnum @default(GENERATED)
+  issuedAt  DateTime          @default(now())
+  metadata  Json?
+  paymentId String?
+  payoutId  String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  payment   Payment?          @relation(fields: [paymentId], references: [id])
+  payout    Payout?           @relation(fields: [payoutId], references: [id])
+
+  @@index([paymentId])
+  @@index([payoutId])
+}
+
+enum InvoiceType {
+  PAYMENT
+  PAYOUT
+}
+
+enum InvoiceStatusEnum {
+  GENERATED
+  SENT
+  PAID
+  CANCELLED
+}

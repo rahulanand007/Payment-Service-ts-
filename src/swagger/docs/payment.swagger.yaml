@@ -1,0 +1,540 @@
+paths:
+  /api/v1/payment/initiate:
+    post:
+      summary: Initiate payment for an order
+      tags:
+        - Payments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - orderId
+              properties:
+                orderId:
+                  type: string
+                  example: 6862c58899ae54a5c12e8675
+      responses:
+        '201':
+          description: Payment initiated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 201
+                  message:
+                    type: string
+                    example: Payment Initiated
+                  data:
+                    type: object
+                    properties:
+                      razorpayOrder:
+                        type: object
+                        description: Razorpay order details
+                        example:
+                          gatewayOrderId: order_Mv8ekbE3jC9AhC
+                          amount: 15000
+                          currency: INR
+                          receipt: 68715ed44f77e449a6f5b08b
+        '400':
+          description: Invalid order or payment initiation failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  statusCode:
+                    type: integer
+                    example: 400
+                  message:
+                    type: string
+                    example: Order not found or payment already initiated
+  /api/v1/payment/:
+    get:
+      summary: Get all payments
+      description: Retrieve a paginated list of all payments with optional filters.
+      tags:
+        - Payments
+      parameters:
+        - in: query
+          name: shopId
+          schema:
+            type: string
+          required: false
+          description: Filter payments by shop ID
+        - in: query
+          name: userId
+          schema:
+            type: string
+          required: false
+          description: Filter payments by user ID
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [PENDING, COMPLETED, FAILED, REFUNDED, CANCELLED]
+          required: false
+          description: Filter payments by status
+        - in: query
+          name: provider
+          schema:
+            type: string
+          required: false
+          description: Filter payments by payment provider
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: Filter payments created after this date
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: Filter payments created before this date
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          required: false
+          description: Page number for pagination
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+          required: false
+          description: Number of items per page
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            default: createdAt
+          required: false
+          description: Field to sort by (e.g., createdAt, amount, etc.)
+        - in: query
+          name: sortOrder
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          required: false
+          description: Sort order - ascending or descending
+      responses:
+        '200':
+          description: List of payments retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Payment'
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      totalPages:
+                        type: integer
+                      totalCount:
+                        type: integer
+
+  /api/v1/payment/{paymentId}:
+    get:
+      summary: Get payment by payment ID
+      description: Retrieve a payment using its unique payment ID.
+      tags:
+        - Payments
+      parameters:
+        - in: path
+          name: paymentId
+          required: true
+          schema:
+            type: string
+          description: The ID of the payment
+      responses:
+        '200':
+          description: Payment details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Payment'
+        '400':
+          description: Payment not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                    example: No payment found
+
+  /api/v1/payment/order/{orderId}:
+    get:
+      summary: Get payment by order ID
+      description: Retrieve a payment associated with a specific order ID.
+      tags:
+        - Payments
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+          description: The order ID for which payment details are requested
+      responses:
+        '200':
+          description: Payment details for the given order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Payment'
+        '400':
+          description: No payment found for the given order ID
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  statusCode:
+                    type: integer
+                  message:
+                    type: string
+                    example: No payment found
+
+  /api/v1/payment/earnings:
+    get:
+      summary: Get shop earnings summary
+      description: Retrieve the shop’s daily earnings summary within a specified date range, including gross amount, tax, convenience fee, commission, and total earnings.
+      tags:
+        - Payments
+      parameters:
+        - in: query
+          name: shopId
+          required: true
+          schema:
+            type: string
+          description: Unique identifier of the shop
+        - in: query
+          name: startDate
+          required: false
+          schema:
+            type: string
+            format: date-time
+          description: Start date for filtering payments (ISO 8601 format)
+        - in: query
+          name: endDate
+          required: false
+          schema:
+            type: string
+            format: date-time
+          description: End date for filtering payments (ISO 8601 format)
+        - in: query
+          name: page
+          required: false
+          schema:
+            type: integer
+            example: 1
+          description: Page number for pagination
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            example: 10
+          description: Number of records per page
+        - in: query
+          name: sortBy
+          required: false
+          schema:
+            type: string
+            example: "date"
+          description: Field to sort by (default: date)
+        - in: query
+          name: sortOrder
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+            example: "desc"
+          description: Sort order for the results
+      responses:
+        '200':
+          description: Shop earnings retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: Earnings found
+                  data:
+                    type: object
+                    properties:
+                      shopId:
+                        type: string
+                        example: "6878a2cf61c32e6cb01832b3"
+                      startDate:
+                        type: string
+                        nullable: true
+                        example: null
+                      endDate:
+                        type: string
+                        nullable: true
+                        example: null
+                      summary:
+                        type: object
+                        properties:
+                          totalGross:
+                            type: number
+                            example: 2820170
+                          totalTax:
+                            type: number
+                            example: 271283
+                          totalConvenienceFee:
+                            type: number
+                            example: 87300
+                          totalCommission:
+                            type: number
+                            example: 0
+                          totalEarnings:
+                            type: number
+                            example: 2490370
+                          currency:
+                            type: string
+                            example: "INR"
+                      count:
+                        type: integer
+                        example: 13
+                      page:
+                        type: integer
+                        example: 1
+                      limit:
+                        type: integer
+                        example: 10
+                      totalPages:
+                        type: integer
+                        example: 2
+                      dailyGroups:
+                        type: array
+                        description: Daily breakdown of earnings
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                              example: "2025-10-07"
+                            grossAmount:
+                              type: number
+                              example: 28062
+                            totalTax:
+                              type: number
+                              example: 162
+                            convenienceFee:
+                              type: number
+                              example: 900
+                            commission:
+                              type: number
+                              example: 0
+                            shopEarning:
+                              type: number
+                              example: 24662
+
+  /api/v1/payment/balance:
+    get:
+      summary: Get shop balance
+      description: Retrieve the current available balance, total earnings, and total payouts for a specific shop. Optionally filter by date range and include pending payments.
+      tags:
+        - Payments
+      parameters:
+        - in: query
+          name: shopId
+          required: true
+          schema:
+            type: string
+          description: Unique identifier of the shop
+        - in: query
+          name: startDate
+          required: false
+          schema:
+            type: string
+            format: date-time
+          description: Start date for filtering payments (ISO 8601 format)
+        - in: query
+          name: endDate
+          required: false
+          schema:
+            type: string
+            format: date-time
+          description: End date for filtering payments (ISO 8601 format)
+        - in: query
+          name: includePending
+          required: false
+          schema:
+            type: boolean
+            example: false
+          description: Whether to include pending payments in total earnings
+      responses:
+        '200':
+          description: Shop balance retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: Balance found successfully
+                  data:
+                    type: object
+                    properties:
+                      shopId:
+                        type: string
+                        example: "6878a2cf61c32e6cb01832b3"
+                      currency:
+                        type: string
+                        example: "INR"
+                      totalEarnings:
+                        type: number
+                        example: 3372600
+                      totalPayouts:
+                        type: number
+                        example: 0
+                      availableBalance:
+                        type: number
+                        example: 3372600
+
+components:
+  schemas:
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          example: cmd8gjk2y0000u3613lb4aj10
+        correlationId:
+          type: string
+          example: order-12345-abcd23
+        orderId:
+          type: string
+          example: 6862c58899ae54a5c12e8675
+        shopId:
+          type: string
+          example: 66507a3c2f3d5e1b74a9c123
+        userId:
+          type: string
+          example: user-002
+        cartId:
+          type: string
+          example: 68933791a00d29e808902c2a
+        amount:
+          type: number
+          example: 50
+        deliveryFee:
+          type: number
+          example: 0
+        platformFee:
+          type: number
+          example: 0
+        cartHandlingFee:
+          type: number
+          example: 0
+        taxAmount:
+          type: number
+          example: 0
+        taxBreakdown:
+          type: object
+          nullable: true
+          example: null
+        currency:
+          type: string
+          example: INR
+        status:
+          type: string
+          enum: [PENDING, COMPLETED, FAILED, REFUNDED, CANCELLED]
+          example: PENDING
+        method:
+          type: string
+          example: upi
+        provider:
+          type: string
+          example: razorpay
+        providerRefId:
+          type: string
+          example: 1234623781
+        invoiceId:
+          type: string
+          nullable: true
+          example: null
+        createdAt:
+          type: string
+          format: date-time
+          example: 2025-07-18T06:48:16.234Z
+        updatedAt:
+          type: string
+          format: date-time
+          example: 2025-07-18T06:49:18.446Z

@@ -1,0 +1,20 @@
+enum RefundStatusEnum {
+    REFUND_INITIATED
+    REFUND_COMPLETED
+    REFUND_FAILED
+    REFUND_CANCELLED
+}
+
+model Refund {
+    id               String           @id @default(cuid())
+    paymentId        String
+    payment          Payment          @relation(fields: [paymentId], references: [id])
+    amount           Float
+    reason           String?
+    providerRefundId String? // Razorpay refund ID
+    status           RefundStatusEnum @default(REFUND_INITIATED)
+    initiatedAt      DateTime         @default(now())
+    completedAt      DateTime?
+    failedAt         DateTime?
+    metadata         Json?
+}

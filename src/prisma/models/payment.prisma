@@ -1,0 +1,44 @@
+model Payment {
+  id              String            @id @default(cuid())
+  correlationId   String?
+  orderId         String            @unique
+  shopId          String
+  userId          String
+  cartId          String
+  amount          Float
+  deliveryFee     Float?
+  platformFee     Float?
+  cartHandlingFee Float?
+  taxAmount       Float?
+  taxBreakdown    Json?
+  currency        String            @default("INR")
+  status          PaymentStatusEnum @default(PENDING)
+  method          String?
+  provider        String?
+  providerRefId   String?
+  invoiceId       String?           @unique
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  methodId        String?
+  gatewayOrderId  String?
+
+  totalRefundedAmount Float?   @default(0)
+  refundCount          Int?    @default(0)
+
+  refunds         Refund[]
+
+  invoices        Invoice[]
+  orderItems      OrderItem[]
+  methodRel       PaymentMethod?    @relation(fields: [methodId], references: [id])
+  payoutPayments  PayoutPayment[]
+
+  @@index([correlationId])
+}
+
+enum PaymentStatusEnum {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+  CANCELLED
+}

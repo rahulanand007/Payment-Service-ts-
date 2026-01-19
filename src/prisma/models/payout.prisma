@@ -1,0 +1,52 @@
+model Payout {
+  id                 String           @id @default(cuid())
+  type               PayoutTypeEnum
+  shopId             String?
+  riderId            String?
+  periodStart        DateTime
+  periodEnd          DateTime
+  amount             Float
+  currency           String           @default("INR")
+  status             PayoutStatusEnum @default(PENDING)
+  failureReason      String?
+  approvedBy         String?
+  approvedAt         DateTime?
+  cancelledBy        String?
+  cancelledAt        DateTime?
+  completedBy        String?
+  completedAt        DateTime?
+  cancellationReason String?
+  notes              Json?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  invoices           Invoice[]
+  payoutPayments     PayoutPayment[]
+
+  @@index([shopId])
+  @@index([riderId])
+}
+
+model PayoutPayment {
+  id        String   @id @default(cuid())
+  payoutId  String
+  paymentId String
+  createdAt DateTime @default(now())
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+  payout    Payout   @relation(fields: [payoutId], references: [id])
+
+  @@unique([payoutId, paymentId])
+  @@index([paymentId])
+}
+
+enum PayoutStatusEnum {
+  PENDING
+  APPROVED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum PayoutTypeEnum {
+  SHOP
+  RIDER
+}

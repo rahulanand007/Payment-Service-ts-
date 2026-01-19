@@ -1,0 +1,28 @@
+export enum BrokerTopics {
+    RELEASE_RESERVATION = "RELEASE_RESERVATION",
+    PAYMENT_SUCCESS = "PAYMENT_SUCCESS",
+    PAYMENT_FAILED = "PAYMENT_FAILED",
+    PAYMENT_SUCCESS_CART = "PAYMENT_SUCCESS_CART",
+    ORDER_CREATED = "ORDER_CREATED",
+}
+
+export enum PaymentEventDetails {
+    PAYMENT_SUCCESS = "PAYMENT_SUCCESS",
+    PAYMENT_FAILED = "PAYMENT_FAILED",
+}
+
+export enum OrderEventDetails {
+    ORDER_CREATED = "ORDER_CREATED",
+}
+
+export enum CartEventDetails {
+    PAYMENT_SUCCESS_CART = "PAYMENT_SUCCESS_CART",
+}
+
+export enum InventoryEventDetails {
+    RELEASE_RESERVATION = "RELEASE_RESERVATION",
+}
+
+export enum OrderCreated {
+    ORDER_CREATED = "ORDER_CREATED",
+}
